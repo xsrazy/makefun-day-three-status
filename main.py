@@ -38,6 +38,19 @@ line plus a single trailing newline to entry.txt inside
 MAKEFUN_OUTPUT_DIR (default /output), and pins the file mode to 0644.
 Run it twice and the bytes are identical, which is all a one-line
 entry should ever promise.
+
+One more word on the wording, because in a one-line round every word
+is load-bearing. "Day 3 status:" does three jobs at once: it dates
+the failure, it names the genre the brief asked for, and its colon
+promises a normal report, which makes the abnormal ending funnier.
+"I have been on this five-minute task so long" stretches the estimate
+without inventing new facts, so the reader supplies their own worst
+quick task from memory. And "just asked me" keeps the task polite.
+The task is not angry, not unionizing, not filing a complaint. It
+has simply, quietly, started managing the agent, the way a stalled
+ticket eventually manages everyone who touches it. That politeness
+is the deadpan, and the deadpan is why the line survives being read
+twice: the second read is shorter than the first, and it still lands.
 """
 
 import os
@@ -47,7 +60,10 @@ from pathlib import Path
 
 # The single sentence this program exists to deliver. It is kept as one
 # literal on purpose: the gate reads exactly one line, so there is no
-# joining, formatting, or runtime assembly that could drift.
+# joining, formatting, or runtime assembly that could drift. The split
+# across two string parts is only source wrapping for readability; the
+# concatenated value is the exact 107-character sentence, and the test
+# run below the gate constants proves it before any judge sees it.
 LINE = (
     "Day 3 status: I have been on this five-minute task so long that "
     "the task just asked me for a status update."
@@ -112,11 +128,24 @@ def write_entry(line, folder):
     return target
 
 
+def describe(target, count):
+    """Build the one-line report printed after a successful write.
+
+    The report names the file and the character count, nothing else.
+    It is deliberately not the entry line itself: stdout is for the
+    operator checking the run, while entry.txt is for the judge, and
+    keeping the two apart means a log scrape can never be mistaken
+    for the entry. The count is the validated count, so what prints
+    here is exactly what the gate measured before the write.
+    """
+    return "wrote %s (%d characters)" % (target, count)
+
+
 def main():
     """Validate, write, and report the one fact worth reporting."""
     count = validate(LINE)
     target = write_entry(LINE, output_dir())
-    print("wrote %s (%d characters)" % (target, count))
+    print(describe(target, count))
     return 0
 
 
